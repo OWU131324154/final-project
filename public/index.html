@@ -31,6 +31,7 @@
                     <div class="hero-tags" aria-label="プランに含まれる内容">
                         <span>✦ 当日のスケジュール</span>
                         <span>♡ 持ち物リスト</span>
+                        <span>⌂ 宿泊候補</span>
                         <span>✧ 予算の目安</span>
                     </div>
                 </div>
@@ -101,6 +102,34 @@
                             <label for="startTime">開演時間</label>
                             <input id="startTime" name="startTime" type="time" required>
                         </div>
+                        <fieldset class="stay-choice-field">
+                            <legend>遠征で宿泊しますか？</legend>
+                            <div class="stay-choice-options">
+                                <label><input type="radio" name="stayOvernight" value="no" checked> 宿泊しない</label>
+                                <label><input type="radio" name="stayOvernight" value="yes"> 宿泊する</label>
+                            </div>
+                        </fieldset>
+                        <div class="lodging-fields" id="lodgingFields" hidden>
+                            <div class="field">
+                                <label for="checkInDate">チェックイン日</label>
+                                <input id="checkInDate" name="checkInDate" type="date">
+                            </div>
+                            <div class="field">
+                                <label for="checkOutDate">チェックアウト日</label>
+                                <input id="checkOutDate" name="checkOutDate" type="date">
+                            </div>
+                            <div class="field">
+                                <label for="nightlyBudget">1泊あたりの予算 <span class="field-hint">円</span></label>
+                                <div class="input-with-unit">
+                                    <input id="nightlyBudget" name="nightlyBudget" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="例：15000">
+                                    <span>円</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="desiredArea">希望する宿泊場所</label>
+                                <input id="desiredArea" name="desiredArea" type="text" maxlength="100" placeholder="例：会場の最寄り駅周辺">
+                            </div>
+                        </div>
                         <div class="field">
                             <label for="budget">予算 <span class="field-hint">円</span></label>
                             <div class="input-with-unit">
@@ -146,8 +175,32 @@
                 <div class="results-grid">
                     <article class="result-card schedule-card">
                         <div class="result-card-heading"><span class="result-icon" aria-hidden="true">◷</span><div><p class="section-kicker">THE DAY</p><h3>当日のスケジュール</h3></div></div>
-                        <p class="card-note">時間は目安です。最新の案内も確認してね。</p>
+                        <div class="schedule-tools">
+                            <p class="card-note">時間は目安です。最新案内も確認してね。予定の時刻や内容を編集できます。</p>
+                            <button class="add-schedule-button" id="addScheduleButton" type="button">＋ 予定を追加</button>
+                        </div>
                         <ol class="schedule-list" id="scheduleList"></ol>
+                    </article>
+
+                    <article class="result-card preparation-card">
+                        <div class="result-card-heading"><span class="result-icon" aria-hidden="true">✓</span><div><p class="section-kicker">BEFORE THE EVENT</p><h3>当日までのやること</h3></div></div>
+                        <div class="preparation-progress">
+                            <span id="preparationProgressText">0% 完了 · 0/0件</span>
+                            <div class="preparation-progress-track" id="preparationProgressTrack" role="progressbar" aria-label="やることリストの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="preparationProgressFill"></span></div>
+                        </div>
+                        <div class="preparation-tools">
+                            <p class="card-note">チケットや交通手段、グッズなどの準備を管理できます。</p>
+                            <button class="add-preparation-button" id="addPreparationTaskButton" type="button">＋ 項目を追加</button>
+                        </div>
+                        <ul class="preparation-list" id="preparationTaskList"></ul>
+                    </article>
+
+                    <article class="result-card hotel-card" id="hotelCard" hidden>
+                        <div class="result-card-heading"><span class="result-icon" aria-hidden="true">⌂</span><div><p class="section-kicker">STAY NEARBY</p><h3>ホテルの候補</h3></div></div>
+                        <p class="hotel-stay-summary" id="hotelStaySummary"></p>
+                        <p class="card-note" id="hotelCandidateNote"></p>
+                        <ol class="hotel-list" id="hotelList"></ol>
+                        <p class="hotel-footnote" id="hotelFootnote">料金・空室状況は変動します。実際の予約サイトで日程、人数、部屋条件を指定してご確認ください。</p>
                     </article>
 
                     <article class="result-card checklist-card">
@@ -160,12 +213,12 @@
                         <div class="result-card-heading"><span class="result-icon" aria-hidden="true">◎</span><div><p class="section-kicker">BUDGET</p><h3>予算の配分</h3></div></div>
                         <div class="budget-summary">
                             <div class="budget-summary-row"><span>入力した予算</span><strong id="budgetLimit"></strong></div>
-                            <div class="budget-summary-row"><span>内訳の合計（AIの概算）</span><strong id="budgetTotal"></strong></div>
+                            <div class="budget-summary-row"><span>内訳の合計（計画用の目安）</span><strong id="budgetTotal"></strong></div>
                             <div class="budget-summary-row budget-remaining"><span>残りの予算</span><strong id="budgetRemaining"></strong></div>
                         </div>
                         <p class="budget-warning" id="budgetWarning" role="status" hidden></p>
                         <ul class="budget-list" id="budgetList"></ul>
-                        <p class="budget-footnote">内訳額はAIによる目安です。実際の交通費や物販価格は公式案内等でご確認ください。</p>
+                        <p class="budget-footnote">内訳額は計画用の目安です。宿泊費は入力した1泊予算と泊数から計算しています。実際の交通費・物販価格・宿泊料金は公式案内や予約サイトでご確認ください。</p>
                     </article>
 
                     <article class="result-card advice-card">
